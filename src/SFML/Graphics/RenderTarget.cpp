@@ -1044,6 +1044,23 @@ void RenderTarget::setupDraw(bool useVertexCache, const RenderStates& states)
 
         applyShader(shader);
 
+#if defined(__ANDROID__) || defined(ANDROID)
+        if (shader == androidGlobalDefaultShader)
+        {
+            shader->setUniform("onbHasTexture", states.texture ? 1 : 0);
+
+            static bool loggedUntexturedDraw = false;
+
+            if (!states.texture && !loggedUntexturedDraw)
+            {
+                err() << "ONB_ANDROID_RENDER default shader untextured drawing enabled"
+                      << std::endl;
+
+                loggedUntexturedDraw = true;
+            }
+        }
+#endif
+
         if (states.texture) {
             shader->setUniform("textMatrix", states.texture->getMatrix(Texture::Pixels));
             shader->setUniform("repeatTexture", states.texture->m_isRepeated ? 1 : 0);
